@@ -86,11 +86,13 @@ Rules actually evidenced in the code:
   the Control Plane. Functions throw only on a genuine failed call (configured but
   unreachable/erroring), which is meant to surface as a real error rather than a
   silent fallback.
-- **Publishable key only, never the service-role key.** `registry.ts`'s module
-  doc comment is explicit: consumers hold `CONTROL_PLANE_ANON_KEY`, "the Control
-  Plane's PUBLISHABLE Supabase key — never the secret service_role key." The RPCs are
-  `SECURITY DEFINER` and granted to `anon`/`authenticated` specifically so the
-  publishable key is sufficient.
+- **Publishable key plus a per-system token, never the service-role key.**
+  Consumers hold `CONTROL_PLANE_ANON_KEY` (publishable) for reads and transport,
+  and a server-only `CONTROL_PLANE_SYSTEM_TOKEN` for writes. The governed write
+  RPCs (`issue_and_register_part`, `record_part_revision`) are `SECURITY DEFINER`
+  and check the token against the owning system, so one system cannot write
+  another's parts. Amended 2026-12-09: the earlier "publishable key is
+  sufficient" rule let anyone with that key write the registry.
 - **No cross-system database access.** Per `sql/0001_control_plane_registry.sql`'s
   header comment: "product code never queries another product's DB — it calls
   here." Every Kendall system talks to the shared registry through this SDK/RPC

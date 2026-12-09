@@ -35,8 +35,9 @@ import { normalizeSkillBom, checkSkillConformance, TAG_CATEGORIES } from "@kenda
 import { skillBomToYaml } from "@kendall/ops-core/skill-template";
 
 // Cross-system registry SDK (part numbers + shared agent/skill/system registry)
-import { issuePartNumber, registerAgent, listRegisteredAgents } from "@kendall/ops-core/registry";
-// Set CONTROL_PLANE_URL + CONTROL_PLANE_ANON_KEY; all fns return null when unset.
+import { issueAndRegisterPart, recordPartRevision, resolvePart, listRegisteredAgents } from "@kendall/ops-core/registry";
+// Reads: CONTROL_PLANE_URL + CONTROL_PLANE_ANON_KEY. Writes also need the
+// server-only CONTROL_PLANE_SYSTEM_TOKEN for your system. All fns return null when unset.
 ```
 
 ## What's inside
