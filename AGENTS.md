@@ -43,6 +43,12 @@ This repo is **`kendall-order-01`** in the org-wide reading order — see
 - Do not add a direct table write path (`INSERT`/`UPDATE` grant) to
   `agent_registry` / `skills_registry` / `modules_registry` for `anon`/
   `authenticated` — writes go only through the `SECURITY DEFINER` RPCs
-  (`register_agent`, `register_skill`, `register_module`, `issue_part_number`).
-- Do not hold or ship the Supabase `service_role` key in a consumer app — only the
-  publishable `CONTROL_PLANE_ANON_KEY`.
+  (`issue_and_register_part`, `record_part_revision`). The legacy
+  `register_*` and `issue_part_number` RPCs are service_role only since
+  2026-12-09 (KF-STD-PART-0001).
+- Do not hold or ship the Supabase `service_role` key in a consumer app. Consumers
+  hold the publishable `CONTROL_PLANE_ANON_KEY` plus their own server-only
+  `CONTROL_PLANE_SYSTEM_TOKEN`, which can write only their own system's parts.
+- Never mint a part number locally or pass one in. Control issues it atomically
+  with registration, and it never changes. Version or status changes are new
+  revisions via `recordPartRevision`.
